@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import captures, command, config, inbox, remote_setup, win
+from . import __version__, captures, command, config, inbox, remote_setup, win
 
 COMMAND_FILE = Path.home() / ".claude" / "commands" / "snip.md"
 
@@ -124,6 +124,7 @@ def cmd_install_command(_args, _cfg):
 def main():
     parser = argparse.ArgumentParser(
         prog="snip", description="Hand chosen screenshots and recordings to AI CLIs.")
+    parser.add_argument("--version", action="version", version=f"snip {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     remote = sub.add_parser("remote", help="let /snip on a Linux host fetch captures")
