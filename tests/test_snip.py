@@ -84,6 +84,31 @@ class Tests(unittest.TestCase):
         tracker.poll()
         self.assertEqual(tracker.poll(), [partial])
 
+    def test_when_complete_waits_for_a_file_to_finish(self):
+        full = png(self.root / "full.png").read_bytes()
+        path = self.root / "saving.png"
+        path.write_bytes(full[:30])
+        queued, done, failed = [], [], []
+        watcher.when_complete(path, lambda _ms, f: queued.append(f), done.append,
+                              failed.append, tries=5)
+        queued.pop()()  # same size, but not a readable image yet
+        self.assertEqual((done, failed), ([], []))
+        path.write_bytes(full)
+        queued.pop()()  # size changed
+        self.assertEqual(done, [])
+        queued.pop()()  # settled
+        self.assertEqual((done, failed, queued), ([path], [], []))
+
+    def test_when_complete_gives_up(self):
+        path = self.root / "broken.png"
+        path.write_bytes(b"not a png")
+        queued, done, failed = [], [], []
+        watcher.when_complete(path, lambda _ms, f: queued.append(f), done.append,
+                              failed.append, tries=2)
+        while queued:
+            queued.pop()()
+        self.assertEqual((done, failed), ([], [path]))
+
     def test_select_changes(self):
         def frame(value):
             return Image.new("L", (32, 18), value)

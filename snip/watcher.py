@@ -43,6 +43,23 @@ class Tracker:
         return ready
 
 
+def when_complete(path, schedule, done, failed, tries=60, size=None):
+    """Calls done(path) once the file stops growing and opens cleanly.
+
+    schedule(milliseconds, callback) runs the next check without blocking.
+    """
+    try:
+        now = path.stat().st_size
+    except OSError:
+        return failed(path)
+    if now and now == size and captures.is_complete(path):
+        done(path)
+    elif tries:
+        schedule(1000, lambda: when_complete(path, schedule, done, failed, tries - 1, now))
+    else:
+        failed(path)
+
+
 def run():
     if not win.acquire_single_instance():
         print("snip watcher is already running")
@@ -54,10 +71,15 @@ def run():
     app.root.report_callback_exception = lambda _t, exc, _tb: log(f"error: {exc!r}")
     tracker = Tracker(cfg["watch"])
 
+    def not_ready(path):
+        log(f"not sent, file never finished saving: {path}")
+        ui.Popup(app, "Not sent - file is not complete", path.name, seconds=12)
+
     def send_newest():
         newest = captures.recent(cfg["watch"], 1)
         if newest:
-            app.send(newest)
+            # A recording may still be saving; never send half a file.
+            when_complete(newest[0], app.root.after, lambda p: app.send([p]), not_ready)
         else:
             ui.Popup(app, "Nothing to send", "No captures found", seconds=5)
 

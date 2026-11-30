@@ -273,7 +273,8 @@ snip watch start
 snip remote add <host>      # for each Linux host
 ```
 
-Run `npm ci` in `tools\clipy` too if its `package-lock.json` changed. If you move the project
+If you use autostart and are coming from 1.0.0, run `snip autostart on` once to replace the old
+startup file. Run `npm ci` in `tools\clipy` too if its `package-lock.json` changed. If you move the project
 folder, run `snip install-command` again, and `snip autostart on` if you use it.
 
 **Remove**

@@ -11,7 +11,8 @@ from . import __version__, captures, command, config, inbox, remote_setup, win
 COMMAND_FILE = Path.home() / ".claude" / "commands" / "snip.md"
 
 
-def startup_file():
+def old_startup_file():
+    """Written by 1.0.0, which started the watcher with VBScript."""
     return (Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu"
             / "Programs" / "Startup" / "snip-watcher.vbs")
 
@@ -78,16 +79,17 @@ def cmd_watch(args, _cfg):
         sys.exit(f"the watcher did not start; see {watcher.LOG_FILE}")
 
 
+def autostart_command():
+    command = f'"{pythonw()}" "{config.PROJECT / "snip-watch.pyw"}"'
+    if len(command) > 260:  # Windows ignores longer Run entries
+        raise ValueError("the project path is too long for autostart; move the folder")
+    return command
+
+
 def cmd_autostart(args, _cfg):
-    target = startup_file()
-    if args.state == "off":
-        target.unlink(missing_ok=True)
-        return print("autostart off")
-    script = (f'Set shell = CreateObject("WScript.Shell")\r\n'
-              f'shell.CurrentDirectory = "{config.PROJECT}"\r\n'
-              f'shell.Run """{pythonw()}"" -m snip watch run", 0, False\r\n')
-    target.write_text(script, encoding="utf-16")
-    print(f"autostart on: {target}")
+    win.set_autostart(autostart_command() if args.state == "on" else None)
+    old_startup_file().unlink(missing_ok=True)
+    print(f"autostart {args.state}")
 
 
 def cmd_read(args, cfg):

@@ -1,6 +1,7 @@
 """Win32 calls: known folders, clipboard, hotkeys, single instance."""
 import ctypes
 import threading
+import winreg
 from ctypes import wintypes
 from pathlib import Path
 
@@ -101,6 +102,21 @@ def watcher_running():
     if handle:
         kernel32.CloseHandle(handle)
     return bool(handle)
+
+
+_RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def set_autostart(command):
+    """Runs `command` at each sign-in for this user; None removes the entry."""
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, _RUN_KEY) as key:
+        if command is None:
+            try:
+                winreg.DeleteValue(key, "snip-watcher")
+            except FileNotFoundError:
+                pass
+        else:
+            winreg.SetValueEx(key, "snip-watcher", 0, winreg.REG_SZ, command)
 
 
 _MODS = {"alt": 0x1, "ctrl": 0x2, "shift": 0x4, "win": 0x8}
