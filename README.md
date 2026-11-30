@@ -128,7 +128,8 @@ send them one by one and then use `/snip new`.
 
 - Turn the microphone on in the Snipping Tool recording bar.
 - Say what you want noticed ("this error is the problem"), and pause between points.
-- You don't need to announce scrolling. Images are picked by what changes on screen.
+- You don't need to announce scrolling. Images are picked by what changes on screen, and going
+  back to a view adds its time to the first image instead of making another one.
 - Keep to one task per recording. A recording gives at most 16 images, and the smallest
   changes are dropped first.
 - Record only the region you need. Everything in frame is sent.

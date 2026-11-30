@@ -89,11 +89,16 @@ class Tests(unittest.TestCase):
             return Image.new("L", (32, 18), value)
 
         frames = [frame(0), frame(0), frame(200), frame(200), frame(80)]
-        self.assertEqual(video.select_changes(frames, 10), [0, 2, 4])
-        many = [frame(i * 40 % 256) for i in range(12)]
+        self.assertEqual(video.select_changes(frames, 10), [(0, []), (2, []), (4, [])])
+        # Going back to a view is recorded as a time, not as another image.
+        back = [frame(0), frame(200), frame(0), frame(0), frame(200)]
+        self.assertEqual(video.select_changes(back, 10), [(0, [2]), (1, [4])])
+        self.assertEqual(video.times(0, [2, 2.5, 10]), "00:00, again 00:02, 00:10")
+        self.assertEqual(video.times(65, []), "01:05")
+        many = [frame(i * 20) for i in range(12)]
         kept = video.select_changes(many, 4)
         self.assertEqual(len(kept), 4)
-        self.assertEqual(kept[0], 0)
+        self.assertEqual(kept[0][0], 0)
 
     def test_hotkey_parsing(self):
         self.assertEqual(win.parse_hotkey("ctrl+alt+s"), (0x4003, ord("S")))
