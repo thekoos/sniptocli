@@ -288,3 +288,9 @@ python -m unittest discover -s tests -t .
 
 Transcripts are produced by [Clipy](https://github.com/clipy-recorder/clipy). Screen-change
 images are extracted with ffmpeg.
+
+## License
+
+Released into the public domain under [the Unlicense](LICENSE): use, change and share it for any
+purpose, with no conditions. Clipy, ffmpeg and Pillow are installed separately and keep their own
+licenses.
