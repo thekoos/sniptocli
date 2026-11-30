@@ -1,12 +1,16 @@
 # snip
 
-**Show Claude Code and Grok CLI your screenshots and screen recordings without hunting for file paths.**
+**Show Claude Code and Grok CLI your screenshots and screen recordings without hunting for file paths,
+and without spending AI tokens on raw video and voice: your own machine does that work.**
 
 Take a capture the way you always do. A small popup asks whether the AI should see it.
 If you say yes, type `/snip` in your CLI.
 
 - **You choose.** Nothing is copied or transcribed unless you pick it. Ignoring the popup does nothing.
 - **Recordings become readable.** You get one image for each visible screen change and a transcript of what you said.
+- **Video and voice are processed locally.** Speech is transcribed and still images are picked on your
+  PC, at no token cost. The AI never has to take in the video or audio; it spends tokens only on the
+  text and images it reads.
 - **Works over SSH.** Claude or Grok on a Linux host can fetch your captures through the connection you already have.
 - **Your originals are never changed.** `snip` works on copies.
 
