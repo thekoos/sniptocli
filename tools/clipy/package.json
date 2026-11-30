@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@clipy/cli": "^0.21.0"
+  }
+}
